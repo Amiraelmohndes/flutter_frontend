@@ -1,0 +1,41 @@
+name: parkify_app
+description: Parkify - Smart Parking Management System
+publish_to: 'none'
+version: 2.0.0+1
+
+environment:
+  sdk: '>=3.2.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  local_auth: ^2.1.8
+  cupertino_icons: ^1.0.6
+  http: ^1.2.0
+  shared_preferences: ^2.2.2
+  provider: ^6.1.1
+  intl: ^0.19.0
+  google_fonts: ^6.1.0
+  flutter_svg: ^2.0.9
+  shimmer: ^3.0.0
+  cached_network_image: ^3.3.1
+  fluttertoast: ^8.2.4
+  url_launcher: ^6.2.3
+  google_maps_flutter: ^2.5.0   # ← مضاف للـ map screens
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.1
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/parking1.png
+    - assets/images/parking2.png
+    - assets/images/parking3.png
+    - assets/images/google_icon.png
+    - assets/images/facebook_icon.png
+    - assets/images/apple_icon.png
+    - assets/images/location_img.png
+    - assets/images/notification_img.png
