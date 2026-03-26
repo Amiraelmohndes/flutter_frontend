@@ -16,6 +16,9 @@ class ApiClient {
         if (_token != null) 'Authorization': 'Bearer $_token',
       };
 
+  // ══════════════════════════════════════════════
+  //  GET → Map
+  // ══════════════════════════════════════════════
   static Future<Map<String, dynamic>> get(String url) async {
     try {
       final response = await http
@@ -32,23 +35,9 @@ class ApiClient {
     }
   }
 
-  static Future<Map<String, dynamic>> post(
-      String url, Map<String, dynamic> body) async {
-    try {
-      final response = await http
-          .post(Uri.parse(url), headers: _headers, body: jsonEncode(body))
-          .timeout(const Duration(seconds: 15));
-      return _handleResponse(response);
-    } on SocketException {
-      throw ApiException(0, 'No internet connection');
-    } on HttpException {
-      throw ApiException(0, 'Server not reachable');
-    } catch (e) {
-      if (e is ApiException) rethrow;
-      throw ApiException(0, 'Connection failed');
-    }
-  }
-
+  // ══════════════════════════════════════════════
+  //  GET → List
+  // ══════════════════════════════════════════════
   static Future<List<dynamic>> getList(String url) async {
     try {
       final response = await http
@@ -58,7 +47,6 @@ class ApiClient {
         if (response.body.isEmpty) return [];
         final body = jsonDecode(response.body);
         if (body is List) return body;
-        // بعض الـ APIs بترجع {'data': [...]} أو {'items': [...]}
         if (body is Map) {
           if (body['data'] is List) return body['data'];
           if (body['items'] is List) return body['items'];
@@ -77,6 +65,89 @@ class ApiClient {
     }
   }
 
+  // ══════════════════════════════════════════════
+  //  POST
+  // ══════════════════════════════════════════════
+  static Future<Map<String, dynamic>> post(
+      String url, Map<String, dynamic> body) async {
+    try {
+      final response = await http
+          .post(Uri.parse(url), headers: _headers, body: jsonEncode(body))
+          .timeout(const Duration(seconds: 15));
+      return _handleResponse(response);
+    } on SocketException {
+      throw ApiException(0, 'No internet connection');
+    } on HttpException {
+      throw ApiException(0, 'Server not reachable');
+    } catch (e) {
+      if (e is ApiException) rethrow;
+      throw ApiException(0, 'Connection failed');
+    }
+  }
+
+  // ══════════════════════════════════════════════
+  //  PUT
+  // ══════════════════════════════════════════════
+  static Future<Map<String, dynamic>> put(
+      String url, Map<String, dynamic> body) async {
+    try {
+      final response = await http
+          .put(Uri.parse(url), headers: _headers, body: jsonEncode(body))
+          .timeout(const Duration(seconds: 15));
+      return _handleResponse(response);
+    } on SocketException {
+      throw ApiException(0, 'No internet connection');
+    } on HttpException {
+      throw ApiException(0, 'Server not reachable');
+    } catch (e) {
+      if (e is ApiException) rethrow;
+      throw ApiException(0, 'Connection failed');
+    }
+  }
+
+  // ══════════════════════════════════════════════
+  //  DELETE
+  // ══════════════════════════════════════════════
+  static Future<void> delete(String url) async {
+    try {
+      final response = await http
+          .delete(Uri.parse(url), headers: _headers)
+          .timeout(const Duration(seconds: 15));
+      if (response.statusCode >= 200 && response.statusCode < 300) return;
+      throw ApiException(response.statusCode, _parseError(response.body));
+    } on SocketException {
+      throw ApiException(0, 'No internet connection');
+    } on HttpException {
+      throw ApiException(0, 'Server not reachable');
+    } catch (e) {
+      if (e is ApiException) rethrow;
+      throw ApiException(0, 'Connection failed');
+    }
+  }
+
+  // ══════════════════════════════════════════════
+  //  PATCH
+  // ══════════════════════════════════════════════
+  static Future<Map<String, dynamic>> patch(
+      String url, Map<String, dynamic> body) async {
+    try {
+      final response = await http
+          .patch(Uri.parse(url), headers: _headers, body: jsonEncode(body))
+          .timeout(const Duration(seconds: 15));
+      return _handleResponse(response);
+    } on SocketException {
+      throw ApiException(0, 'No internet connection');
+    } on HttpException {
+      throw ApiException(0, 'Server not reachable');
+    } catch (e) {
+      if (e is ApiException) rethrow;
+      throw ApiException(0, 'Connection failed');
+    }
+  }
+
+  // ══════════════════════════════════════════════
+  //  Response Handler
+  // ══════════════════════════════════════════════
   static Map<String, dynamic> _handleResponse(http.Response response) {
     if (response.statusCode >= 200 && response.statusCode < 300) {
       if (response.body.isEmpty) return {};
@@ -85,7 +156,6 @@ class ApiClient {
       return {'data': body};
     }
 
-    // معالجة أكواد الأخطاء الشائعة
     final errorMessage = _parseError(response.body);
     switch (response.statusCode) {
       case 400:
@@ -97,7 +167,7 @@ class ApiClient {
       case 404:
         throw ApiException(404, errorMessage.isNotEmpty ? errorMessage : 'Not found');
       case 409:
-        throw ApiException(409, errorMessage.isNotEmpty ? errorMessage : 'Email already registered');
+        throw ApiException(409, errorMessage.isNotEmpty ? errorMessage : 'Already exists');
       case 422:
         throw ApiException(422, _parseValidationError(response.body));
       case 500:
@@ -120,7 +190,6 @@ class ApiClient {
     return body.length > 100 ? '' : body;
   }
 
-  // معالجة أخطاء الـ validation من FastAPI
   static String _parseValidationError(String body) {
     try {
       final json = jsonDecode(body);
