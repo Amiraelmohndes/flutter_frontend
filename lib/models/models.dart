@@ -1,5 +1,8 @@
 // lib/models/models.dart
 
+// ══════════════════════════════════════════════
+//  Auth
+// ══════════════════════════════════════════════
 class User {
   final String id;
   final String email;
@@ -34,6 +37,9 @@ class TokenResponse {
       );
 }
 
+// ══════════════════════════════════════════════
+//  Location
+// ══════════════════════════════════════════════
 class Location {
   final double latitude;
   final double longitude;
@@ -48,6 +54,9 @@ class Location {
       );
 }
 
+// ══════════════════════════════════════════════
+//  Parking
+// ══════════════════════════════════════════════
 class Parking {
   final String id;
   final String name;
@@ -96,7 +105,13 @@ class ParkingSlot {
   final String status;
   final String? type;
 
-  ParkingSlot({required this.id, required this.parkingId, required this.slotNumber, required this.status, this.type});
+  ParkingSlot({
+    required this.id,
+    required this.parkingId,
+    required this.slotNumber,
+    required this.status,
+    this.type,
+  });
 
   bool get isAvailable => status == 'available';
 
@@ -109,6 +124,9 @@ class ParkingSlot {
       );
 }
 
+// ══════════════════════════════════════════════
+//  Booking
+// ══════════════════════════════════════════════
 class Booking {
   final String id;
   final String parkingId;
@@ -206,6 +224,173 @@ class ActiveBooking {
       );
 }
 
+// ══════════════════════════════════════════════
+//  Car
+// ══════════════════════════════════════════════
+class Car {
+  final String id;
+  final String plate;
+  final String make;
+  final String model;
+  final String color;
+  final int year;
+  bool isDefault;
+
+  Car({
+    required this.id,
+    required this.plate,
+    required this.make,
+    required this.model,
+    required this.color,
+    required this.year,
+    this.isDefault = false,
+  });
+
+  factory Car.fromJson(Map<String, dynamic> json) => Car(
+        id: json['id']?.toString() ?? '',
+        plate: json['plate'] ?? json['vehicle_plate'] ?? '',
+        make: json['make'] ?? '',
+        model: json['model'] ?? '',
+        color: json['color'] ?? '',
+        year: json['year'] ?? 0,
+        isDefault: json['is_default'] ?? false,
+      );
+}
+
+// ══════════════════════════════════════════════
+//  UserProfile
+// ══════════════════════════════════════════════
+class UserProfile {
+  final String id;
+  final String email;
+  final String name;
+  final String? phone;
+  final String? avatarUrl;
+  final String? address;
+  final String role;
+  final bool isVerified;
+
+  UserProfile({
+    required this.id,
+    required this.email,
+    required this.name,
+    this.phone,
+    this.avatarUrl,
+    this.address,
+    required this.role,
+    this.isVerified = false,
+  });
+
+  factory UserProfile.fromJson(Map<String, dynamic> json) => UserProfile(
+        id: json['id']?.toString() ?? '',
+        email: json['email'] ?? '',
+        name: json['name'] ?? '',
+        phone: json['phone'],
+        avatarUrl: json['avatar_url'],
+        address: json['address'],
+        role: json['role'] ?? 'user',
+        isVerified: json['is_verified'] ?? false,
+      );
+}
+
+// ══════════════════════════════════════════════
+//  PaymentMethod
+// ══════════════════════════════════════════════
+class PaymentMethod {
+  final String id;
+  final String type;
+  final String details;
+  bool isDefault;
+
+  PaymentMethod({
+    required this.id,
+    required this.type,
+    required this.details,
+    this.isDefault = false,
+  });
+
+  factory PaymentMethod.fromJson(Map<String, dynamic> json) => PaymentMethod(
+        id: json['id']?.toString() ?? '',
+        type: json['type'] ?? '',
+        details: json['details'] ?? json['last4'] ?? '',
+        isDefault: json['is_default'] ?? false,
+      );
+}
+
+// ══════════════════════════════════════════════
+//  AppNotification
+// ══════════════════════════════════════════════
+class AppNotification {
+  final String id;
+  final String title;
+  final String message;
+  final String type;
+  bool isRead;
+  final DateTime createdAt;
+
+  AppNotification({
+    required this.id,
+    required this.title,
+    required this.message,
+    required this.type,
+    required this.isRead,
+    required this.createdAt,
+  });
+
+  factory AppNotification.fromJson(Map<String, dynamic> json) => AppNotification(
+        id: json['id']?.toString() ?? '',
+        title: json['title'] ?? '',
+        message: json['message'] ?? json['body'] ?? '',
+        type: json['type'] ?? 'general',
+        isRead: json['is_read'] ?? json['read'] ?? false,
+        createdAt: DateTime.tryParse(json['created_at'] ?? '') ?? DateTime.now(),
+      );
+
+  AppNotification copyWith({bool? isRead}) => AppNotification(
+        id: id,
+        title: title,
+        message: message,
+        type: type,
+        isRead: isRead ?? this.isRead,
+        createdAt: createdAt,
+      );
+}
+
+// ══════════════════════════════════════════════
+//  SupportTicket
+// ══════════════════════════════════════════════
+class SupportTicket {
+  final String id;
+  final String subject;
+  final String message;
+  final String category;
+  final String status;
+  final DateTime createdAt;
+
+  SupportTicket({
+    required this.id,
+    required this.subject,
+    required this.message,
+    required this.category,
+    required this.status,
+    required this.createdAt,
+  });
+
+  bool get isOpen => status == 'open' || status == 'in_progress';
+
+  factory SupportTicket.fromJson(Map<String, dynamic> json) => SupportTicket(
+        id: json['id']?.toString() ?? '',
+        subject: json['subject'] ?? '',
+        message: json['message'] ?? json['description'] ?? '',
+        category: json['category'] ?? 'general',
+        status: json['status'] ?? 'open',
+        createdAt: DateTime.tryParse(json['created_at'] ?? '') ?? DateTime.now(),
+      );
+}
+
+// ══════════════════════════════════════════════
+//  Admin
+// ══════════════════════════════════════════════
 class DashboardStats {
   final int totalUsers;
   final int totalParkings;
